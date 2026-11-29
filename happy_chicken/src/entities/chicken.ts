@@ -1,7 +1,6 @@
-
 export class Chicken {
     ctx: CanvasRenderingContext2D
-    radius = 30
+    radius = 25
     x: number
     y: number
 
@@ -20,8 +19,8 @@ export class Chicken {
         this.ctx.moveTo(this.x - 11 * s, this.y - 18 * s);
 
         this.ctx.quadraticCurveTo(
-            this.x - 15 * s, this.y - 25 * s,
-            this.x - 9 * s, this.y - 28 * s
+            this.x - 15 * s, this.y - 27 * s,
+            this.x - 8 * s, this.y - 30 * s
         );
 
         this.ctx.quadraticCurveTo(
