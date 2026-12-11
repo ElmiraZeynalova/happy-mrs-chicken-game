@@ -1,9 +1,13 @@
-import './style.css'
+import './style.css';
 import { Chicken } from './entities/chicken';
-import { Egg } from './entities/egg'
+import { Egg } from './entities/egg';
+import { createStartButton } from './ui/startButton';
+import { createSoundButtons } from './ui/soundButton';
+import { createGameLoop } from './gameLoop';
+import { createScoreCounter } from './ui/scoreCounter'
 
-const canvas = document.getElementById("canvas") as HTMLCanvasElement
-const ctx = canvas.getContext("2d");
+const canvas = document.getElementById('canvas') as HTMLCanvasElement;
+const ctx = canvas.getContext('2d')!;
 
 function resizeCanvas() {
   canvas.width = window.innerWidth;
@@ -11,37 +15,63 @@ function resizeCanvas() {
 }
 
 resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
 
-window.addEventListener("resize", resizeCanvas);
+const audioPlayer = document.getElementById('audioPlayer') as HTMLAudioElement;
 
-const rect = canvas.getBoundingClientRect();
-const chicken = new Chicken(ctx!, { x: rect.width / 2, y: rect.height / 2 })
-const eggs: Egg[] = []
+const chicken = new Chicken(ctx, {
+  x: canvas.width / 2,
+  y: canvas.height / 2,
+});
 
-function handleClick(event: PointerEvent) {
+const eggs: Egg[] = [];
+
+const game = createGameLoop(ctx, canvas, chicken, eggs);
+const { scoreCounter, changeScore } = createScoreCounter();
+
+const startButton = createStartButton();
+const { playButton, pauseButton } = createSoundButtons(audioPlayer);
+
+let isGameStarted = false;
+
+startButton.addEventListener('click', () => {
+  if (isGameStarted) return;
+
+  isGameStarted = true;
+
+  audioPlayer.volume = 0.3;
+
+  audioPlayer.play().catch(console.error);
+
+  game.start();
+
+  startButton.style.visibility = 'hidden';
+  scoreCounter.style.visibility = 'visible';
+  playButton.style.visibility = 'visible';
+  pauseButton.style.visibility = 'hidden';
+
+});
+
+function handleClick() {
+  if (!isGameStarted) return;
+
+  const egg = new Egg(ctx, {
+    x: chicken.x,
+    y: chicken.y
+  });
+
+  eggs.push(egg);
+
   const rect = canvas.getBoundingClientRect();
-  const randomX = Math.random() * rect.width;
-  const randomY = Math.random() * rect.height;
+  const radius = chicken.radius;
 
-  const egg = new Egg(ctx!, { x: randomX, y: randomY });
-  eggs.push(egg)
+  const randomX = radius + Math.random() * (rect.width - radius * 2);
+  const randomY = radius + Math.random() * (rect.height - radius * 2);
 
-  //animation
-  //move chicken
   chicken.x = randomX;
   chicken.y = randomY;
+
+  changeScore(eggs.length);
 }
 
-canvas.addEventListener('click', handleClick)
-
-
-function gameLoop() {
-  ctx?.clearRect(0, 0, canvas.width, canvas.height);
-
-  eggs.forEach(egg => egg.draw())
-  chicken.draw();
-
-  requestAnimationFrame(gameLoop);
-}
-
-gameLoop();
+canvas.addEventListener('click', handleClick);
